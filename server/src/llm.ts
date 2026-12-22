@@ -105,15 +105,16 @@ export async function generateCommentary(
     match: MatchRecord,
 ): Promise<string> {
     const fallback = fallbackCommentary(ball);
-    if (!config.geminiApiKey) return fallback;
+    // Call Gemini only on big moments (4s, 6s, wickets) to save free-tier quota for Ask AI & chat moderation
+    const isBigMoment = ball.isWicket || ball.runs === 4 || ball.runs === 6;
+    if (!config.geminiApiKey || !isBigMoment) return fallback;
 
     const prompt = `Write one energetic, broadcast-style cricket commentary sentence (max 22 words) for this ball:
 Match: ${match.title}, Innings ${match.innings}, Score: ${ball.scoreText}, Over ${ball.over}.${ball.ballInOver}.
 Bowler: ${ball.bowler}, Batter: ${ball.batter}, Runs: ${ball.runs}, Extras: ${ball.extras} (${ball.extraType ?? "none"}), Wicket: ${ball.isWicket ? ball.wicketType : "no"}.
 Return only the commentary sentence.`;
 
-    // Tight 1100ms timeout so we never delay the 2.5s simulator cadence
-    const aiText = await callGemini(prompt, 1100);
+    const aiText = await callGemini(prompt, 1500);
     return aiText || fallback;
 }
 
@@ -180,11 +181,17 @@ ${contextLines.join("\n")}
 
 Fan question: ${question}`;
 
-    const aiAnswer = await callGemini(prompt, 4500);
+    const aiAnswer = await callGemini(prompt, 8000);
     if (aiAnswer) return aiAnswer;
 
-    // Grounded deterministic fallback when GEMINI_API_KEY is not configured
-    const q = question.toLowerCase();
+    // Grounded deterministic fallback when Gemini is unavailable or rate-limited
+    const q = question.toLowerCase().trim();
+    if (/^(hi|hello|hey)\b/.test(q)) {
+        return `Hey! Welcome to Krikbuzz Live. ${match.battingTeam} are currently ${match.runs}/${match.wickets} after ${match.overNum}.${match.ballInOver} overs (CRR ${runRate}). Ask me anything about the match!`;
+    }
+    if (q.includes("who are you")) {
+        return `I'm Krikbuzz Live's AI match analyst, tracking this live simulated ${match.title} match ball-by-ball (${match.battingTeam} ${match.runs}/${match.wickets} in ${match.overNum}.${match.ballInOver} ov).`;
+    }
     if (q.includes("run rate") || q.includes("crr")) {
         return `${match.battingTeam} are currently scoring at ${runRate} runs per over (${match.runs}/${match.wickets} after ${match.overNum}.${match.ballInOver} overs).`;
     }
