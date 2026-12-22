@@ -98,7 +98,7 @@ apiRouter.get("/matches", (_req, res) => {
 });
 
 apiRouter.get("/matches/:id/balls", (req, res) => {
-    const match = getMatchById(req.params.id);
+    const match = getMatchById(String(req.params.id));
     if (!match) {
         res.status(404).json({ error: "Match not found" });
         return;
@@ -166,7 +166,7 @@ apiRouter.post(
 
 // 5. Leaderboard
 apiRouter.get("/matches/:id/leaderboard", (req, res) => {
-    const match = getMatchById(req.params.id);
+    const match = getMatchById(String(req.params.id));
     if (!match) {
         res.status(404).json({ error: "Match not found" });
         return;
@@ -176,7 +176,7 @@ apiRouter.get("/matches/:id/leaderboard", (req, res) => {
 
 // 6. Fan Chat (GET history + POST moderated message)
 apiRouter.get("/matches/:id/chat", (req, res) => {
-    const match = getMatchById(req.params.id);
+    const match = getMatchById(String(req.params.id));
     if (!match) {
         res.status(404).json({ error: "Match not found" });
         return;
@@ -188,7 +188,7 @@ apiRouter.post(
     "/matches/:id/chat",
     requireAuth,
     async (req: AuthRequest, res) => {
-        const match = getMatchById(req.params.id);
+        const match = getMatchById(String(req.params.id));
         if (!match) {
             res.status(404).json({ error: "Match not found" });
             return;
@@ -234,7 +234,7 @@ apiRouter.post(
 
 // 7. Ask the Match (AI Q&A)
 apiRouter.post("/matches/:id/ask", async (req, res) => {
-    const match = getMatchById(req.params.id);
+    const match = getMatchById(String(req.params.id));
     if (!match) {
         res.status(404).json({ error: "Match not found" });
         return;
@@ -254,7 +254,7 @@ apiRouter.post("/matches/:id/ask", async (req, res) => {
 
 // 8. Admin-only manual ball simulation
 apiRouter.post("/matches/:id/simulate", requireAdmin, async (req, res) => {
-    const match = getMatchById(req.params.id);
+    const match = getMatchById(String(req.params.id));
     if (!match) {
         res.status(404).json({ error: "Match not found" });
         return;

@@ -1,5 +1,5 @@
 # Stage 1: Build React (Vite) frontend
-FROM node:20-bookworm-slim AS client-builder
+FROM node:22-bookworm-slim AS client-builder
 WORKDIR /app/client
 COPY client/package.json ./
 RUN npm install
@@ -16,22 +16,18 @@ COPY server/ ./
 RUN npm run build
 
 # Stage 3: Minimal production runtime
-FROM node:20-bookworm-slim AS runner
+FROM node:22-bookworm-slim AS runner
 WORKDIR /app/server
 ENV NODE_ENV=production
 ENV PORT=4000
 ENV DB_PATH=/app/data/krikbuzz.db
 ENV STATIC_DIR=/app/client/dist
 
-# Copy compiled server + production node_modules (already compiled for linux/bookworm)
 COPY --from=server-builder /app/server/package.json ./
 COPY --from=server-builder /app/server/node_modules ./node_modules
 COPY --from=server-builder /app/server/dist ./dist
-
-# Copy built frontend
 COPY --from=client-builder /app/client/dist /app/client/dist
 
-# Create persistent SQLite directory
 RUN mkdir -p /app/data
 
 EXPOSE 4000
