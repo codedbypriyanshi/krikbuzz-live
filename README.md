@@ -11,18 +11,12 @@ Mobile-first real-time cricket match centre built for the **India AI Open** prob
 
 ## Quick Start
 
-### 1. Configure environment
-```bash
-cp .env.example server/.env
-# Optionally add your GEMINI_API_KEY inside server/.env
-```
-
-### 2. Install dependencies
+### 1. Install dependencies
 ```bash
 npm run install:all
 ```
 
-### 3. Run backend & frontend (two terminals)
+### 2. Run backend & frontend (two terminals)
 ```bash
 # Terminal 1 — API + WebSocket Hub + Demo Simulator (http://localhost:4000)
 npm run dev:server
@@ -31,7 +25,7 @@ npm run dev:server
 npm run dev:client
 ```
 
-### 4. Verify the required contract
+### 3. Verify the required contract
 With the server running on `http://localhost:4000`, run:
 ```bash
 npm run test:contract
