@@ -7,7 +7,7 @@ COPY client/ ./
 RUN npm run build
 
 # Stage 2: Build TypeScript backend (includes native better-sqlite3 build tools)
-FROM node:20-bookworm-slim AS server-builder
+FROM node:22-bookworm-slim AS server-builder
 RUN apt-get update && apt-get install -y --no-install-recommends python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app/server
 COPY server/package.json ./
