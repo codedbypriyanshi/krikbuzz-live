@@ -1,0 +1,34 @@
+services:
+  krikbuzz:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: krikbuzz-live
+    restart: unless-stopped
+    ports:
+      - "${PORT:-4000}:4000"
+    environment:
+      PORT: "4000"
+      DB_PATH: /app/data/krikbuzz.db
+      STATIC_DIR: /app/client/dist
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production-super-secret}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@krikbuzz.live}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      BALL_INTERVAL_MS: ${BALL_INTERVAL_MS:-2500}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+    volumes:
+      - krikbuzz_data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+
+volumes:
+  krikbuzz_data:
